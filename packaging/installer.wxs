@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Build with packaging/build-msi.sh. Raise Version for every release and never change UpgradeCode. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="PDF Editor" Language="1033" Version="$(var.Version)" Manufacturer="Michael Li"
+           UpgradeCode="6E1B3C52-6E0B-4B0E-9C3D-52D5B0C7A9F1">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Description="PDF Editor $(var.Version)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PDF Editor is already installed." />
+    <Media Id="1" Cabinet="app.cab" EmbedCab="yes" />
+    <Icon Id="AppIcon.ico" SourceFile="assets/icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="PDF Editor">
+          <Component Id="App" Guid="A3C0C0B7-5D0C-4C4E-8E35-0E1C6C6C2B11" Win64="yes">
+            <File Id="AppExe" Name="PDF Editor.exe" Source="$(var.Exe)" KeyPath="yes" />
+          </Component>
+          <Component Id="FontLicense" Guid="5B9D9E53-0D6F-4B4B-9A0A-7C2F4F0B3C22" Win64="yes">
+            <File Id="FontLicenseTxt" Name="Liberation fonts license.txt" Source="assets/Liberation-LICENSE.txt" KeyPath="yes" />
+            <File Id="SignLicenseTxt" Name="Signature fonts license.txt" Source="assets/Signature-fonts-LICENSE.txt" />
+          </Component>
+          <!-- Offers the program under "Open with" and in Default apps; doesn't take over PDFs. -->
+          <Component Id="OpenWith" Guid="C17C2E0C-7E0F-4B0B-8F6E-1D6F6E0A4D33" Win64="yes">
+            <RegistryValue Root="HKLM" Key="Software\Classes\PDFEditor.Document" Type="string" Value="PDF document" KeyPath="yes" />
+            <RegistryValue Root="HKLM" Key="Software\Classes\PDFEditor.Document\DefaultIcon" Type="string" Value="[INSTALLDIR]PDF Editor.exe,0" />
+            <RegistryValue Root="HKLM" Key="Software\Classes\PDFEditor.Document\shell\open\command" Type="string" Value="&quot;[INSTALLDIR]PDF Editor.exe&quot; &quot;%1&quot;" />
+            <RegistryValue Root="HKLM" Key="Software\Classes\.pdf\OpenWithProgids" Name="PDFEditor.Document" Type="string" Value="" />
+            <RegistryValue Root="HKLM" Key="Software\PDF Editor\Capabilities" Name="ApplicationName" Type="string" Value="PDF Editor" />
+            <RegistryValue Root="HKLM" Key="Software\PDF Editor\Capabilities" Name="ApplicationDescription" Type="string" Value="View and edit PDF files" />
+            <RegistryValue Root="HKLM" Key="Software\PDF Editor\Capabilities\FileAssociations" Name=".pdf" Type="string" Value="PDFEditor.Document" />
+            <RegistryValue Root="HKLM" Key="Software\RegisteredApplications" Name="PDF Editor" Type="string" Value="Software\PDF Editor\Capabilities" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="StartMenu" Guid="E4A5B0B6-3F5C-4D6A-A9B1-2B8E7F9C5E44" Win64="yes">
+          <Shortcut Id="StartShortcut" Name="PDF Editor" Description="View and edit PDF files" Target="[INSTALLDIR]PDF Editor.exe" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" />
+          <RegistryValue Root="HKLM" Key="Software\PDF Editor" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="PDF Editor" Level="1">
+      <ComponentRef Id="App" />
+      <ComponentRef Id="FontLicense" />
+      <ComponentRef Id="OpenWith" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+  </Product>
+</Wix>

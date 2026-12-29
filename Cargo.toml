@@ -1,0 +1,42 @@
+[package]
+name = "pdf-editor"
+version = "0.4.2"
+edition = "2024"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "wgpu", "default_fonts", "clipboard"] }
+lopdf = { version = "0.48", default-features = false }
+hayro = "0.10"
+rfd = "0.18"
+flate2 = "1"
+getrandom = "0.4"
+ab_glyph_rasterizer = "0.1.10"
+skrifa = "0.50"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+# Only used where OpenGL is missing, and only to show a window: small matters more than fast.
+[profile.release.package.naga]
+opt-level = "s"
+[profile.release.package.wgpu]
+opt-level = "s"
+[profile.release.package.wgpu-core]
+opt-level = "s"
+[profile.release.package.wgpu-hal]
+opt-level = "s"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_Graphics_Printing", "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
+
+# Linux is only used for development and testing.
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["x11"] }
